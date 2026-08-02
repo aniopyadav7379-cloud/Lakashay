@@ -9,7 +9,10 @@ virtualized tables for large datasets, dark / light / high-contrast theming, and
 static, backend-free build that deploys to any static host in minutes.
 
 Full project write-up (architecture, data approach, challenges, limitations, roadmap) is in
-`ATLAS-Project-Documentation.pdf`, delivered alongside this source package.
+`ATLAS-Project-Documentation.pdf`, delivered alongside this repository.
+
+**This folder is already a git repository with one initial commit** — you only need to add
+your own remote and push (step 2 below).
 
 ---
 
@@ -18,14 +21,29 @@ Full project write-up (architecture, data approach, challenges, limitations, roa
 Requires **Node.js 20+** and npm 10+.
 
 ```bash
-cd airport-ops
 npm install
 npm run dev
 ```
 
 Visit the URL Vite prints (default `http://localhost:5173`).
 
-## 2. Production build
+## 2. Push to your own GitHub repository
+
+The repo is already initialized and committed on branch `main`. Create an empty repository on
+GitHub first (no README/license/gitignore — this project already has them), then:
+
+```bash
+git remote add origin https://github.com/<your-username>/<your-repo-name>.git
+git push -u origin main
+```
+
+Or, with the GitHub CLI, skip creating the repo on the website first:
+
+```bash
+gh repo create <your-repo-name> --public --source=. --remote=origin --push
+```
+
+## 3. Production build
 
 ```bash
 npm run build     # tsc -b && vite build → outputs to dist/
@@ -37,71 +55,35 @@ backend, database, or API keys involved.
 
 ---
 
-## 3. Push this project to your own GitHub repository
-
-From inside the `airport-ops` folder:
-
-```bash
-git init
-git add -A
-git commit -m "ATLAS: production-ready airport operations control center"
-git branch -M main
-
-# Create the repo on GitHub first (via github.com or `gh repo create`), then:
-git remote add origin https://github.com/<your-username>/<your-repo-name>.git
-git push -u origin main
-```
-
-If you have the GitHub CLI installed, you can create + push in one step instead:
-
-```bash
-gh repo create <your-repo-name> --public --source=. --remote=origin --push
-```
-
----
-
 ## 4. Deploy — Vercel
 
-**Option A: Vercel CLI**
+**Fastest — CLI, no GitHub needed first:**
 
 ```bash
 npm i -g vercel
-cd airport-ops
 vercel            # first run: link/create the project, deploy a preview
 vercel --prod     # promote to production
 ```
 
-**Option B: Vercel dashboard**
-
-1. Import the GitHub repository at https://vercel.com/new.
-2. Framework preset: **Vite**.
-3. Build command: `npm run build`
-4. Output directory: `dist`
-5. Environment variables: **none required**.
-6. Deploy.
+**Or via dashboard:** import the GitHub repo at https://vercel.com/new — Vercel auto-detects
+the Vite framework preset, build command (`npm run build`), and output directory (`dist`) from
+the included `vercel.json`. No environment variables needed. Click Deploy.
 
 ---
 
 ## 5. Deploy — Netlify
 
-**Option A: Netlify CLI**
+**Fastest — CLI, no GitHub needed first:**
 
 ```bash
 npm i -g netlify-cli
-cd airport-ops
-netlify init      # or: netlify deploy --build --prod
+netlify deploy --build --prod
 ```
 
-**Option B: Netlify dashboard**
-
-1. "Add new site" → "Import an existing project" → connect the GitHub repository.
-2. Build command: `npm run build`
-3. Publish directory: `dist`
-4. Environment variables: **none required**.
-5. Deploy site.
-
-A `netlify.toml` is included in this package with these settings pre-filled, so Netlify should
-auto-detect the correct build/publish configuration without manual entry.
+**Or via dashboard:** "Add new site" → "Import an existing project" → connect the GitHub repo.
+The included `netlify.toml` pre-fills the build command (`npm run build`) and publish directory
+(`dist`), so Netlify should auto-detect everything with no manual entry. No environment
+variables needed. Deploy site.
 
 ---
 
@@ -109,12 +91,11 @@ auto-detect the correct build/publish configuration without manual entry.
 
 The app uses a **hash router** (`/#/flights`, `/#/maintenance`, etc.), specifically so that no
 static-host rewrite/redirect rules are required for deep links to work — this keeps Vercel and
-Netlify deploys a true zero-config drop-in with no `vercel.json` rewrite rules needed.
+Netlify deploys a true zero-config drop-in.
 
 ## 7. Project structure
 
 ```
-airport-ops/
 ├── src/
 │   ├── components/     # Reusable UI: Panel, DataTable, VirtualTable, Hero3D, IncidentDrawer, ...
 │   ├── pages/           # One file per route (Overview, Flights, Maintenance, ...)
@@ -126,5 +107,7 @@ airport-ops/
 ├── public/
 ├── index.html
 ├── vite.config.ts
+├── vercel.json
+├── netlify.toml
 └── package.json
 ```
